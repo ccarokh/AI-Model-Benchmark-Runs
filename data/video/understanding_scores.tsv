@@ -31,3 +31,19 @@ clip	model	mode	fact_a	fact_b	fact_c	score	errors
 08_diensthund_sanitaet	gemma-4-12b-it	video	0.5	0	0	0.5	bite-work exercise only; no first aid, no interviews
 08_diensthund_sanitaet	qwen3.8-27b	frames	1	0.5	1	2.5	dog dummy taken for a dog being petted; first aid only implied
 08_diensthund_sanitaet	qwen3.8-27b	video	1	1	1	3	dog dummy taken for a real dog
+01_agility_slalom	gemma-4-26b-a4b	frames	1	1	1	3	-
+01_agility_slalom	gemma-4-26b-a4b	video	1	1	1	3	timeline in minutes (0:00-15:00) for a 23-second clip
+02_agility_parcours	gemma-4-26b-a4b	frames	0.5	1	0	1.5	no A-frame; overlay text not read
+02_agility_parcours	gemma-4-26b-a4b	video	0.5	0.5	0	1	invents a slalom; handler is a man in a white shirt; overlay text not read
+03_frisbee	gemma-4-26b-a4b	frames	1	0	1	2	no frisbee; calls it a focus/obedience exercise
+03_frisbee	gemma-4-26b-a4b	video	1	1	1	3	-
+04_stock_fluss	gemma-4-26b-a4b	frames	0	1	0.5	1.5	does not see that the camera is on the stick; no return to shore
+04_stock_fluss	gemma-4-26b-a4b	video	1	0.5	0	1.5	no throw; reads the fetch as a tug-of-war, no return to shore
+05_hund_zaun	gemma-4-26b-a4b	frames	1	1	1	3	invents a recall/attention exercise
+05_hund_zaun	gemma-4-26b-a4b	video	1	1	1	3	-
+06_leine_stadt	gemma-4-26b-a4b	frames	1	1	1	3	-
+06_leine_stadt	gemma-4-26b-a4b	video	1	1	1	3	timeline in minutes (0:00-15:00)
+07_schaeferhund_kauen	gemma-4-26b-a4b	frames	1	1	1	3	-
+07_schaeferhund_kauen	gemma-4-26b-a4b	video	1	1	1	3	timeline in minutes (0:00-30:00)
+08_diensthund_sanitaet	gemma-4-26b-a4b	frames	1	0.5	0	1.5	sees a soldier tending a dog on the floor but no first-aid exercise; no interviews
+08_diensthund_sanitaet	gemma-4-26b-a4b	video	0.5	0	0	0.5	bite-work exercise only; no first aid, no interviews

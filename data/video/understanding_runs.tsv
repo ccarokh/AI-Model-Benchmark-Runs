@@ -37,3 +37,22 @@ date	model	clip	mode	seconds	prompt_tokens	completion_tokens	vram_peak_mib	statu
 2026-10-05	qwen3.8-27b	04_stock_fluss	video	273.6	72983	872	24336	ok
 2026-10-05	qwen3.8-27b	07_schaeferhund_kauen	video	159.2	46143	648	24338	ok
 2026-10-05	qwen3.8-27b	08_diensthund_sanitaet	video	456.3	111747	835	24338	ok
+2026-10-27	gemma-4-26b-a4b	01_agility_slalom	video	23.0	16680	431	19063	ok
+2026-10-27	gemma-4-26b-a4b	01_agility_slalom	frames	5.8	1524	463	19065	ok
+2026-10-27	gemma-4-26b-a4b	02_agility_parcours	video	28.0	17556	531	19118	ok
+2026-10-27	gemma-4-26b-a4b	02_agility_parcours	frames	6.4	804	614	19118	ok
+2026-10-27	gemma-4-26b-a4b	03_frisbee	video	11.0	4914	510	19128	ok
+2026-10-27	gemma-4-26b-a4b	03_frisbee	frames	5.2	756	487	19128	ok
+2026-10-27	gemma-4-26b-a4b	04_stock_fluss	video	3.6			19128	fehler
+2026-10-27	gemma-4-26b-a4b	04_stock_fluss	frames	5.8	2100	409	19143	ok
+2026-10-27	gemma-4-26b-a4b	05_hund_zaun	video	35.5	25342	375	19243	ok
+2026-10-27	gemma-4-26b-a4b	05_hund_zaun	frames	6.6	2100	461	19243	ok
+2026-10-27	gemma-4-26b-a4b	06_leine_stadt	video	38.3	27377	415	19251	ok
+2026-10-27	gemma-4-26b-a4b	06_leine_stadt	frames	6.1	2100	423	19251	ok
+2026-10-27	gemma-4-26b-a4b	07_schaeferhund_kauen	video	3.2			19251	fehler
+2026-10-27	gemma-4-26b-a4b	07_schaeferhund_kauen	frames	5.3	2100	341	19251	ok
+2026-10-27	gemma-4-26b-a4b	08_diensthund_sanitaet	video	3.6			19251	fehler
+2026-10-27	gemma-4-26b-a4b	08_diensthund_sanitaet	frames	9.0	2100	776	19251	ok
+2026-10-28	gemma-4-26b-a4b	04_stock_fluss	video	97.8	64047	618	21316	ok
+2026-10-28	gemma-4-26b-a4b	07_schaeferhund_kauen	video	60.6	42278	413	21342	ok
+2026-10-28	gemma-4-26b-a4b	08_diensthund_sanitaet	video	163.4	97868	717	21475	ok

@@ -130,6 +130,8 @@ Eight short dog clips from Wikimedia Commons, all public domain or CC BY / CC BY
 | Gemma-4-12B, video | 17 | 6 | 446 s | 27 377 |
 | Qwen3.8-27B, 8 frames | 21 | 4 | 189 s | 4 689 |
 | **Qwen3.8-27B, video** | **23.5** | 4 | 1 180 s | 31 453 |
+| Gemma-4-26B-A4B, 8 frames *(added 28.10.)* | 18.5 | 5 | 50 s | 2 100 |
+| Gemma-4-26B-A4B, video *(added 28.10.)* | 18 | 6 | 458 s | 27 377 |
 
 **The model matters more than the way in.** Qwen3.8-27B is ahead in both modes; Gemma-4-12B misses the frisbee in both, sees one dog where the slalom has four, and reads the first-aid exercise as bite work.
 
@@ -137,4 +139,6 @@ Eight short dog clips from Wikimedia Commons, all public domain or CC BY / CC BY
 
 **Video is expensive and grows with the clip.** About 1 900 prompt tokens per second of footage: the 60-second clip needs 112k tokens and 7.6 minutes on Qwen against 35 seconds from frames, and anything past ~17 seconds does not fit a 32k context at all — the first run failed there with HTTP 400 on three clips. Eight frames cost a fixed 2–5k tokens.
 
-**Read the scores as one rater's.** All 32 answers were judged by one rater (an AI assistant, not one of the two models tested) against the key facts written before the run, not blind to model or mode; the per-answer verdicts and named errors are in the scores file so they can be checked. One prompt, eight clips, one run each.
+**Gemma-4-26B-A4B is no step up from the 12B (added 2026-10-28).** Same clips, prompt and settings, same rater: 18.5 and 18 of 24 against the 12B's 18 and 17, a difference of one key fact, which is inside what one rater on eight clips can tell apart. It catches what the 12B missed in places: the frisbee, the four dogs in the slalom, the camera on the stick (video only). It misses things the 12B got: the overlay text, the return to shore, which it reads as a tug-of-war. In three video answers it puts minutes on a clip of seconds. It is as fast as the 12B (4B active parameters), but it needs 19.1–21.5 GB of VRAM against 8.4–10.0 GB, so it takes the whole RX 7900 XTX. The larger model that does make a difference is Qwen3.8-27B.
+
+**Read the scores as one rater's.** All 48 answers were judged by one rater (an AI assistant, not one of the models tested) against the key facts written before the run, not blind to model or mode; the per-answer verdicts and named errors are in the scores file so they can be checked. One prompt, eight clips, one run each.
