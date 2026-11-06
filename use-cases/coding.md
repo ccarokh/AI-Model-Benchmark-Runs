@@ -158,6 +158,24 @@ Mistral's dense 14B from December 2025 (Instruct-2512, official Q4_K_M GGUF, 8.2
 
 The low number is the model, not the setup: its edits apply cleanly, but it guesses the function signature the tests call and keeps the guess when the second attempt shows it the compiler errors (all-your-base: it declares `convert(string, int, int)`, the tests call `convert(int, vector<unsigned int>, int)`). That puts it level with Mistral-Small-3.2-24B in the table above (4.0 %) and below Nemotron 3 Nano (10.7 %). The 8B sibling was not run. The model was deleted from the GPU host.
 
+### Qwen3.8-27B as FP8 on a 262k context: 78.2 %, cause still open (2026-11-06)
+
+Hetzner's free Experiments inference serves both models as FP8 with a 262 144 token context, so the run needs no local card. Same exercises and aider settings as the runs above (`diff`, 2 tries, thinking off); streaming on, 4 threads. The server, its engine and its defaults are not ours.
+
+| Run | pass1 | pass2 | tasks with malformed replies | tasks that hit the context limit |
+|---|---:|---:|---:|---:|
+| **Qwen3.8-27B, FP8, 262k** | 29.8 | **78.2** | 4 | 3 |
+| Qwen3.8-27B, Q4_K_M, 32k slot | 25.8 | 68.9 | 2 | 20 |
+| Qwen3.8-27B, Q4_K_M, 32k slot, master build | 28.0 | 66.7 | 0 | 29 |
+| Qwen3.6-35B-A3B, FP8, 262k | 32.0 | 68.9 | 1 | 10 |
+| Qwen3.6-35B-A3B, Q4_K_M, 32k slot, thinking at the model default | 28.9 | 62.7 | 3 | 26 |
+
+**The Qwen3.8-27B gap is larger than the spread between runs.** Paired on the same 225 tasks, the two local runs differ by 21 and 16 tasks (exact McNemar p = 0.51). The hosted run against them: 30 to 9 (p = 0.001) and 33 to 7 (p < 0.0001). For Qwen3.6-35B-A3B the difference is 30 to 16 (p = 0.054), and the two runs also differ in thinking, so that pair does not show a gain.
+
+**The local context limit does not account for all of it.** On the tasks that did not hit the limit locally, the hosted run still leads: 166 to 150 tasks (24 to 8, p = 0.007) against the first local run, 158 to 147 (17 to 6, p = 0.035) against the second. A task can still benefit from more room without ever hitting the limit, so this does not rule the context out.
+
+**Quantisation, context and server change together here, so this run does not say which one matters.** Earlier local data speaks against quantisation alone: Qwen3.6-27B reached 72.9 % as Q8 and 74.2 % as Q4. The hosted run also spends more per task, 31 861 tokens against 20 714 and 21 853. A local run of the Q4 file with one 131k slot, on the same total context and memory as four 32k slots, isolates the context.
+
 ---
 
 ## Part 2 — SWE-bench
