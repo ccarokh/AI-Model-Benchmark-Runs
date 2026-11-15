@@ -158,7 +158,7 @@ Mistral's dense 14B from December 2025 (Instruct-2512, official Q4_K_M GGUF, 8.2
 
 The low number is the model, not the setup: its edits apply cleanly, but it guesses the function signature the tests call and keeps the guess when the second attempt shows it the compiler errors (all-your-base: it declares `convert(string, int, int)`, the tests call `convert(int, vector<unsigned int>, int)`). That puts it level with Mistral-Small-3.2-24B in the table above (4.0 %) and below Nemotron 3 Nano (10.7 %). The 8B sibling was not run. The model was deleted from the GPU host.
 
-### Qwen3.8-27B as FP8 on a 262k context: 78.2 %, cause still open (2026-11-06)
+### Qwen3.8-27B as FP8 on a 262k context: 78.2 %, about a third of the gap is context (2026-11-06, follow-ups 2026-11-15)
 
 Hetzner's free Experiments inference serves both models as FP8 with a 262 144 token context, so the run needs no local card. Same exercises and aider settings as the runs above (`diff`, 2 tries, thinking off); streaming on, 4 threads. The server, its engine and its defaults are not ours.
 
@@ -175,6 +175,26 @@ Hetzner's free Experiments inference serves both models as FP8 with a 262 144 to
 **The local context limit does not account for all of it.** On the tasks that did not hit the limit locally, the hosted run still leads: 166 to 150 tasks (24 to 8, p = 0.007) against the first local run, 158 to 147 (17 to 6, p = 0.035) against the second. A task can still benefit from more room without ever hitting the limit, so this does not rule the context out.
 
 **Quantisation, context and server change together here, so this run does not say which one matters.** Earlier local data speaks against quantisation alone: Qwen3.6-27B reached 72.9 % as Q8 and 74.2 % as Q4. The hosted run also spends more per task, 31 861 tokens against 20 714 and 21 853. A local run of the Q4 file with one 131k slot, on the same total context and memory as four 32k slots, isolates the context.
+
+#### Follow-up: one 131k slot locally, and thinking on the hosted runs
+
+Two runs were added to separate the causes. The Q4_K_M file ran locally with one slot of 131 072 tokens instead of four of 32 768, so the card holds the same amount of KV cache. Both hosted models also ran a second time with thinking on.
+
+| Run | pass1 | pass2 | tasks with malformed replies | tasks that hit the context limit | tokens per task |
+|---|---:|---:|---:|---:|---:|
+| Qwen3.8-27B, FP8, 262k, thinking off | 29.8 | **78.2** | 4 | 3 | 31 862 |
+| Qwen3.8-27B, FP8, 262k, thinking on | 32.0 | 74.2 | 0 | 2 | — |
+| **Qwen3.8-27B, Q4_K_M, one 131k slot** | 31.1 | **71.6** | 5 | **0** | 32 898 |
+| Qwen3.8-27B, Q4_K_M, 32k slot | 25.8 | 68.9 | 2 | 20 | 20 714 |
+| Qwen3.6-35B-A3B, FP8, 262k, thinking on | 30.2 | 64.9 | 3 | — | — |
+
+**The 131k slot removes the context limit, but not the gap to the hosted run.** Paired on the same 225 tasks it gains 27 to 21 and 30 to 19 against the two 32k runs (p = 0.47 and 0.15), so the gain is within the spread between runs. Against the hosted FP8 run it still loses, 16 to 31 (p = 0.040).
+
+**The gain sits where it is expected.** 40 tasks hit the 32k limit in at least one local run. Of those, the 131k run solves 18, the 32k runs 12 and 9, the hosted run 23. On the other 185 tasks the 131k run solves 143, exactly as many as the first 32k run (141 for the second), against 153 for the hosted run. The token spend per task now matches the hosted run, so the extra tokens there came from the context, too.
+
+**So about a third of the gap is context, the rest is not.** The hosted run led the 32k runs by 21 and 26 tasks; the 131k slot closes 6 and 11 of them. The remaining difference lies on tasks where context never ran out. It points to the weights (Q4_K_M against FP8) or to the server's engine and defaults; this series cannot separate those two. A local Q8 or FP8 run of the same model would.
+
+**Thinking does not help either hosted model.** Qwen3.8-27B: 167 against 176 tasks with thinking off (10 to 19, p = 0.14). Qwen3.6-35B-A3B: 146 against 155 (21 to 30, p = 0.26). Both point the same way, but neither difference is outside the run-to-run spread.
 
 ---
 
