@@ -33,6 +33,8 @@ Interpreted in [coding](../use-cases/coding.md).
 |---|---|---|---|---|---|---|---|
 | qwen3.6-35b-a3b | diff | 14.7 | 22.7 | 100.0 | 0 | 142.3 | 225 |
 | qwen3.6-35b-a3b-slot32k | diff | 28.9 | 62.7 | 98.7 | 3 | 311.3 | 225 |
+| qwen3.6-35b-a3b-fp8-262k | diff | 32.0 | 68.9 | 99.6 | 1 | 247_median_hosted | 225 |
+| qwen3.6-35b-a3b-fp8-262k-rerun | diff | 30.2 | 64.9 | 98.7 | 3 | 231_median_hosted | 225 |
 
 **[`coding_swebench.tsv`](../data/coding_swebench.tsv)** — SWE-bench Verified
 

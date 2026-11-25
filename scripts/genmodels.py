@@ -97,10 +97,10 @@ for f in sorted(glob.glob("data/*.tsv")):
             m = (row.get(key) or "").strip()
             if not m or NOT_A_MODEL.match(m):
                 continue
-            # -nothink, -slot32k and -x8 are run configurations of the same model,
+            # -nothink, -slot32k, -1slot131k, -fp8-262k and -x8 are run configurations of the same model,
             # not different models. Without folding them, every configuration
             # would get a file of its own.
-            base = re.sub(r"-nothink.*$|-slot32k.*$|-x8$", "", m)
+            base = re.sub(r"-nothink.*$|-slot32k.*$|-1slot.*$|-fp8-.*$|-x8$", "", m)
             base = ALIAS.get(base, base)
             rows[base][name].append(row)
 

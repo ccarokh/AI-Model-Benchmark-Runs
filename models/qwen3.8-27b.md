@@ -9,8 +9,8 @@ Generated from [`data/`](../data/) by [`scripts/genmodels.py`](../scripts/genmod
 **Reads German best of anything measured here on the `generate` harness (0.9667), and is
 unusable for agentic coding on this hardware.** 19 minutes per aider task against 1.5 for
 a 35B MoE — because it is dense (821 t/s prefill, 39 t/s generation against 2 631 and
-138), not because it reasons: the thinking switch was
-[verified to work](../use-cases/coding.md) and changed nothing.
+138). It also reasons in these runs: the polyglot requests carried no thinking switch, and
+the model's default is on ([coding](../use-cases/coding.md)).
 
 ⚠️ The latency rules out interactive use. **Batch use is untested.**
 
@@ -51,8 +51,11 @@ Interpreted in [coding](../use-cases/coding.md).
 | slug | format | pass1 | pass2 | wellformed | malformed | sec_per_case | total_cases |
 |---|---|---|---|---|---|---|---|
 | qwen3.8-27b-slot32k | diff | PARTIAL | PARTIAL | - | - | 1110 | 61_of_225 |
-| qwen3.8-27b-nothink-slot32k | diff | 25.8 | 68.9 | 99.1 | 2 | 740_median_(mean_7001_incl_retry_sleeps) | 225 |
-| qwen3.8-27b-nothink-slot32k-master | diff | 28.0 | 66.7 | 100.0 | 0 | 678_median | 225 |
+| qwen3.8-27b-slot32k-full | diff | 25.8 | 68.9 | 99.1 | 2 | 740_median_(mean_7001_incl_retry_sleeps) | 225 |
+| qwen3.8-27b-slot32k-master | diff | 28.0 | 66.7 | 100.0 | 0 | 678_median | 225 |
+| qwen3.8-27b-fp8-262k | diff | 29.8 | 78.2 | 98.2 | 4 | 344_median_hosted | 225 |
+| qwen3.8-27b-fp8-262k-rerun | diff | 32.0 | 74.2 | 100.0 | 0 | 355_median_hosted | 225 |
+| qwen3.8-27b-1slot131k | diff | 31.1 | 71.6 | 97.8 | 5 | 570_median | 225 |
 
 **[`coding_swebench.tsv`](../data/coding_swebench.tsv)** — SWE-bench Verified
 

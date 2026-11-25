@@ -1,5 +1,7 @@
 # Coding models
 
+> **Correction (2026-11-25): no polyglot run up to 24.11. sent a thinking switch.** The aider harness reads `.aider.model.settings.yml` only with `--read-model-settings`, and the runs did not pass it; a recorded request carried model, messages and temperature, nothing else. Every run labelled "thinking off" or "thinking on" ran at the model's default. One coding prompt per setting: Qwen3.8-27B Q4_K_M on llama-server returned 3 640 tokens with 10 339 reasoning characters without the switch, 208 and 0 with `enable_thinking: false`. On the hosted FP8 server both models also reason without the switch. Scores stand as measured; labels and the conclusions drawn from them are corrected below. No thinking-off polyglot score exists yet.
+
 > Measured on **[System A](../systems/system-a.md) v1.0** (aider-polyglot) and
 > **v1.1 → v1.2** (SWE-bench), quiet BIOS. The inference stack — llama.cpp b10098,
 > Mesa 26.1.5 — was constant throughout; the hardware changed between the two parts,
@@ -124,7 +126,7 @@ fast as it is**. Anyone judging from the first run had it at half its real cost.
 
 ### Nemotron 3.5 Lightning and Nemotron 3 Nano do not work with aider's diff format — no coding score yet (2026-10-10)
 
-**This is not a coding result.** The full 225-task run (32k slot, thinking on, `diff` edit format) ended at 20.9 %, but in **107 of 225 tasks** aider could not apply at least one of its replies: **350 malformed replies**, against 3 in 3 tasks for Qwen3.6-35B-A3B in the same setup. A task that fails because the edit never reached the file says nothing about the code in it. Data: [`data/coding_polyglot_format_failures.tsv`](../data/coding_polyglot_format_failures.tsv).
+**This is not a coding result.** The full 225-task run (32k slot, thinking at the model default, `diff` edit format) ended at 20.9 %, but in **107 of 225 tasks** aider could not apply at least one of its replies: **350 malformed replies**, against 3 in 3 tasks for Qwen3.6-35B-A3B in the same setup. A task that fails because the edit never reached the file says nothing about the code in it. Data: [`data/coding_polyglot_format_failures.tsv`](../data/coding_polyglot_format_failures.tsv).
 
 What the replies get wrong, from the chat histories:
 
@@ -136,7 +138,7 @@ Among the 118 tasks without any format error it solved 31 (26 %), which points t
 
 **Nemotron 3 Nano fails the same way, by a different mistake (2026-10-12).** Same setup, full 225 tasks: **103 tasks with malformed replies** (234 in all) and 24 solved (10.7 %) — again not a coding score. Nano gets the filename right (1 task with "Bad/missing filename"); what breaks is the block itself: in **81 tasks the SEARCH part does not match the file** it claims to quote, in 32 the block lacks its `=======` divider. Lightning shows both too (59 and 22 tasks), Qwen3.6-35B-A3B 3 and 0. Its fences are mixed rather than copied (`python` 145 times, `cpp` 136 times on C++). Among its 122 tasks without format errors it solved 12. Two models of the same family failing aider's diff format in about half of all tasks makes it a family trait rather than one model's slip.
 
-**`whole` separates format from coding (2026-10-20).** Lightning with aider's `whole` edit format (the model returns whole files, no block syntax), otherwise the same setup, full 225 tasks: **6 tasks with malformed replies** instead of 107, and **pass@1 10.2 %, pass@2 28.0 %**. With the format out of the way this is a coding score, and it is weak — less than half of Qwen3.6-35B-A3B's 62.7 % at the same slot. **Thinking is not the cause (2026-10-21).** Lightning with thinking off, `diff` format, full 225 tasks: **113 tasks with malformed replies** — more than with thinking on — and pass@2 19.1 %. The format drift belongs to the model, not to its thinking. Nano gets no follow-up: `whole` showed the family's problem is not only the format.
+**`whole` separates format from coding (2026-10-20).** Lightning with aider's `whole` edit format (the model returns whole files, no block syntax), otherwise the same setup, full 225 tasks: **6 tasks with malformed replies** instead of 107, and **pass@1 10.2 %, pass@2 28.0 %**. With the format out of the way this is a coding score, and it is weak — less than half of Qwen3.6-35B-A3B's 62.7 % at the same slot. **A second `diff` run gives the same picture (2026-10-21).** Full 225 tasks, same settings: **113 tasks with malformed replies** against 107, pass@2 19.1 %. It was meant to run with thinking off but did not, so the effect of thinking on the format drift is open. Nano gets no follow-up: `whole` showed the family's problem is not only the format.
 
 ### Kolibri-1: weak in every test, deleted (2026-10-20)
 
@@ -144,7 +146,7 @@ Aleph Alpha's model, Q4_K_M at 45 GB: its architecture runs only in a patched ll
 
 | Test | Result |
 |---|---|
-| aider-polyglot, 32k slot, thinking on, `diff` | **pass@1 8.0 %, pass@2 20.0 %** (225 / 225). In **90 tasks the 32k slot ran full** — thinking filled it before an answer — and 67 tasks had malformed replies. Median 21.3 min per task, 91 h for the run |
+| aider-polyglot, 32k slot, thinking at the model default, `diff` | **pass@1 8.0 %, pass@2 20.0 %** (225 / 225). In **90 tasks the 32k slot ran full** — thinking filled it before an answer — and 67 tasks had malformed replies. Median 21.3 min per task, 91 h for the run |
 | the real project (Part 3's task, aider, 131 072 context) | cut off by the 2 h emergency stop. From about 25 minutes in it repeated one paragraph about rewriting a test — 85 times in the last hour. 14 files, 258 lines, `make test` never green. The independent acceptance check builds its image (233 MB, not root), but the service exits at start: `main.py` calls a `config.load()` that was never written |
 | agility game, four agents, judged by a person | **0 of 4 playable.** crush's and OpenCode's games open but cannot be played; aider's and goose's do not open (for goose the automatic pre-check had already seen an empty canvas). Raw ratings: [`data/agility-game/urteile.tsv`](../data/agility-game/urteile.tsv) |
 
@@ -158,9 +160,9 @@ Mistral's dense 14B from December 2025 (Instruct-2512, official Q4_K_M GGUF, 8.2
 
 The low number is the model, not the setup: its edits apply cleanly, but it guesses the function signature the tests call and keeps the guess when the second attempt shows it the compiler errors (all-your-base: it declares `convert(string, int, int)`, the tests call `convert(int, vector<unsigned int>, int)`). That puts it level with Mistral-Small-3.2-24B in the table above (4.0 %) and below Nemotron 3 Nano (10.7 %). The 8B sibling was not run. The model was deleted from the GPU host.
 
-### Qwen3.8-27B as FP8 on a 262k context: 78.2 %, about a third of the gap is context (2026-11-06, follow-ups 2026-11-15)
+### Qwen3.8-27B as FP8 on a 262k context: 78.2 % and 74.2 % in two runs (2026-11-06, follow-ups 2026-11-15, corrected 2026-11-25)
 
-Hetzner's free Experiments inference serves both models as FP8 with a 262 144 token context, so the run needs no local card. Same exercises and aider settings as the runs above (`diff`, 2 tries, thinking off); streaming on, 4 threads. The server, its engine and its defaults are not ours.
+Hetzner's free Experiments inference serves both models as FP8 with a 262 144 token context, so the run needs no local card. Same exercises and aider settings as the runs above (`diff`, 2 tries, thinking at the model default); streaming on, 4 threads. The server, its engine and its defaults are not ours.
 
 | Run | pass1 | pass2 | tasks with malformed replies | tasks that hit the context limit |
 |---|---:|---:|---:|---:|
@@ -168,33 +170,33 @@ Hetzner's free Experiments inference serves both models as FP8 with a 262 144 to
 | Qwen3.8-27B, Q4_K_M, 32k slot | 25.8 | 68.9 | 2 | 20 |
 | Qwen3.8-27B, Q4_K_M, 32k slot, master build | 28.0 | 66.7 | 0 | 29 |
 | Qwen3.6-35B-A3B, FP8, 262k | 32.0 | 68.9 | 1 | 10 |
-| Qwen3.6-35B-A3B, Q4_K_M, 32k slot, thinking at the model default | 28.9 | 62.7 | 3 | 26 |
+| Qwen3.6-35B-A3B, Q4_K_M, 32k slot | 28.9 | 62.7 | 3 | 26 |
 
-**The Qwen3.8-27B gap is larger than the spread between runs.** Paired on the same 225 tasks, the two local runs differ by 21 and 16 tasks (exact McNemar p = 0.51). The hosted run against them: 30 to 9 (p = 0.001) and 33 to 7 (p < 0.0001). For Qwen3.6-35B-A3B the difference is 30 to 16 (p = 0.054), and the two runs also differ in thinking, so that pair does not show a gain.
+**The Qwen3.8-27B gap is larger than the spread between runs.** Paired on the same 225 tasks, the two local runs differ by 21 and 16 tasks (exact McNemar p = 0.51). The hosted run against them: 30 to 9 (p = 0.001) and 33 to 7 (p < 0.0001). For Qwen3.6-35B-A3B the difference is 30 to 16 (p = 0.054), which does not show a gain.
 
 **The local context limit does not account for all of it.** On the tasks that did not hit the limit locally, the hosted run still leads: 166 to 150 tasks (24 to 8, p = 0.007) against the first local run, 158 to 147 (17 to 6, p = 0.035) against the second. A task can still benefit from more room without ever hitting the limit, so this does not rule the context out.
 
 **Quantisation, context and server change together here, so this run does not say which one matters.** Earlier local data speaks against quantisation alone: Qwen3.6-27B reached 72.9 % as Q8 and 74.2 % as Q4. The hosted run also spends more per task, 31 861 tokens against 20 714 and 21 853. A local run of the Q4 file with one 131k slot, on the same total context and memory as four 32k slots, isolates the context.
 
-#### Follow-up: one 131k slot locally, and thinking on the hosted runs
+#### Follow-up: one 131k slot locally, and the hosted runs a second time
 
-Two runs were added to separate the causes. The Q4_K_M file ran locally with one slot of 131 072 tokens instead of four of 32 768, so the card holds the same amount of KV cache. Both hosted models also ran a second time with thinking on.
+Two runs were added to separate the causes. The Q4_K_M file ran locally with one slot of 131 072 tokens instead of four of 32 768, so the card holds the same amount of KV cache. Both hosted models also ran a second time at the same settings (under a second model alias of the server).
 
 | Run | pass1 | pass2 | tasks with malformed replies | tasks that hit the context limit | tokens per task |
 |---|---:|---:|---:|---:|---:|
-| Qwen3.8-27B, FP8, 262k, thinking off | 29.8 | **78.2** | 4 | 3 | 31 862 |
-| Qwen3.8-27B, FP8, 262k, thinking on | 32.0 | 74.2 | 0 | 2 | — |
+| Qwen3.8-27B, FP8, 262k, first run | 29.8 | **78.2** | 4 | 3 | 31 862 |
+| Qwen3.8-27B, FP8, 262k, second run | 32.0 | 74.2 | 0 | 2 | — |
 | **Qwen3.8-27B, Q4_K_M, one 131k slot** | 31.1 | **71.6** | 5 | **0** | 32 898 |
 | Qwen3.8-27B, Q4_K_M, 32k slot | 25.8 | 68.9 | 2 | 20 | 20 714 |
-| Qwen3.6-35B-A3B, FP8, 262k, thinking on | 30.2 | 64.9 | 3 | — | — |
+| Qwen3.6-35B-A3B, FP8, 262k, second run | 30.2 | 64.9 | 3 | — | — |
 
-**The 131k slot removes the context limit, but not the gap to the hosted run.** Paired on the same 225 tasks it gains 27 to 21 and 30 to 19 against the two 32k runs (p = 0.47 and 0.15), so the gain is within the spread between runs. Against the hosted FP8 run it still loses, 16 to 31 (p = 0.040).
+**The 131k slot removes the context limit; it trails the first hosted run.** Paired on the same 225 tasks it gains 27 to 21 and 30 to 19 against the two 32k runs (p = 0.47 and 0.15), so the gain is within the spread between runs. Against the hosted FP8 run it still loses, 16 to 31 (p = 0.040).
 
 **The gain sits where it is expected.** 40 tasks hit the 32k limit in at least one local run. Of those, the 131k run solves 18, the 32k runs 12 and 9, the hosted run 23. On the other 185 tasks the 131k run solves 143, exactly as many as the first 32k run (141 for the second), against 153 for the hosted run. The token spend per task now matches the hosted run, so the extra tokens there came from the context, too.
 
-**So about a third of the gap is context, the rest is not.** The hosted run led the 32k runs by 21 and 26 tasks; the 131k slot closes 6 and 11 of them. The remaining difference lies on tasks where context never ran out. It points to the weights (Q4_K_M against FP8) or to the server's engine and defaults; this series cannot separate those two. A local Q8 or FP8 run of the same model would.
+**How much of the gap is context depends on which hosted run is the reference, so this series does not settle it.** Against the first hosted run (176 tasks) the 131k slot trails 16 to 31 (p = 0.040); against the second (167) it trails 21 to 27 (p = 0.47), no difference. The 32k runs trail the second hosted run 14 to 26 (p = 0.081) and 12 to 29 (p = 0.012). What remains between weights (Q4_K_M against FP8), server and context needs repeated runs per side or a local Q8 run.
 
-**Thinking does not help either hosted model.** Qwen3.8-27B: 167 against 176 tasks with thinking off (10 to 19, p = 0.14). Qwen3.6-35B-A3B: 146 against 155 (21 to 30, p = 0.26). Both point the same way, but neither difference is outside the run-to-run spread.
+**The hosted models' second runs show the spread, not an effect of thinking.** Qwen3.8-27B: 176 and 167 tasks (19 to 10, p = 0.14). Qwen3.6-35B-A3B: 155 and 146 (30 to 21, p = 0.26). The spread of nine tasks is the size to keep in mind when reading the 78.2 % above: against the second run, 74.2 %, the gap to the local runs is smaller.
 
 ---
 
@@ -430,12 +432,12 @@ reflexively.
 |---|---|
 | SWE-bench `repomap`, pytest | **6 / 19** |
 | SWE-bench `repomap`, pylint | **3 / 10** (one instance unwinnable for every model) |
-| aider-polyglot, thinking off, 32k slot | **pass@1 25.8 %, pass@2 68.9 %** (225 / 225); malformed 2; median 12.3 min per task |
+| aider-polyglot, thinking at the model default, 32k slot | **pass@1 25.8 %, pass@2 68.9 %** (225 / 225); malformed 2; median 12.3 min per task |
 | the same, only the 182 tasks without an API timeout | pass@1 28.6 %, **pass@2 74.2 %** |
 
-**Against the dense sibling at the same slot:** Qwen3.6-27B-slot32k scored 38.2 / 74.2. Qwen3.8-27B without thinking lands at the same pass@2 on the clean subset and clearly below on pass@1 — the first attempt is worse, the second catches up. **No upgrade for the coding slot**, and the second-best pass@2 in the table behind Qwen3.6-27B's two runs (74.2, 72.9). Data row in [`data/coding_polyglot.tsv`](../data/coding_polyglot.tsv); the thinking-on run (61 of 225) was abandoned and stays marked partial.
+**Against the dense sibling at the same slot:** Qwen3.6-27B-slot32k scored 38.2 / 74.2. Qwen3.8-27B lands at the same pass@2 on the clean subset and clearly below on pass@1 — the first attempt is worse, the second catches up. **No upgrade for the coding slot**, and the second-best pass@2 in the table behind Qwen3.6-27B's two runs (74.2, 72.9). Data row in [`data/coding_polyglot.tsv`](../data/coding_polyglot.tsv); an earlier partial run (61 of 225, same settings) stays marked partial.
 
-**What the run actually cost, measured over all 225:** median 12.3 min per task, 9 min on the tasks without timeouts. The earlier "18.5 min against 1.5 for a 35B MoE" compared a 32k-slot run with the MoE's 8k-slot run — the wrong pair. At the same 32k slot the MoE (`qwen3.6-35b-a3b-slot32k`) took 5.2 min per task: the dense 27B costs **2.4×, not 12×**, and Qwen3.6-27B at the same slot cost 13.3 min — a dense 27B on this card at 32k simply costs that, 3.6 or 3.8. Where the time goes is the answer, not the prompt: **11 600 completion tokens per task on average** against 9 200 prompt tokens. This model writes a lot even with thinking off, and 11 600 tokens at 34 t/s is 340 s of generation before four slots share the card.
+**What the run actually cost, measured over all 225:** median 12.3 min per task, 9 min on the tasks without timeouts. The earlier "18.5 min against 1.5 for a 35B MoE" compared a 32k-slot run with the MoE's 8k-slot run — the wrong pair. At the same 32k slot the MoE (`qwen3.6-35b-a3b-slot32k`) took 5.2 min per task: the dense 27B costs **2.4×, not 12×**, and Qwen3.6-27B at the same slot cost 13.3 min — a dense 27B on this card at 32k simply costs that, 3.6 or 3.8. Where the time goes is the answer, not the prompt: **11 600 completion tokens per task on average** against 9 200 prompt tokens. The model reasons at its default, so those tokens include thinking, and 11 600 tokens at 34 t/s is 340 s of generation before four slots share the card.
 
 **The run had to be split across evenings, and the splitting itself contaminated it.** The first 159 tasks ran in nightly windows with aider's default 600 s API timeout and a retry backoff doubling to 4096 s; 43 of them carry at least one timeout, and 23 of those failed. Whether they failed on the model or on the clock cannot be told apart afterwards, which is why both numbers stand above. From 15.09. the timeout is 1800 s; the last 59 tasks then ran in one night at 6.4 min each without a single timeout. Second lesson: aider's `--num-tests 30` picks 30 from the *whole* list and skips the finished ones inside that pick — the reason every window before that finished 4 to 17 tasks was the selection, not the speed.
 
@@ -443,7 +445,7 @@ reflexively.
 
 **Stage 0 — what Q4_K_M costs this model (2026-09-20):** KL divergence against BF16 on 45 000 tokens of private, never-published Rust and Python (BF16 perplexity 3.10, so genuinely unseen), same pinned build. Q8_0 0.0013 mean KLD and 98.5 % same top token; UD-Q6_K 0.0022 / 98.1 %; **Q4_K_M 0.0092 / 96.4 %** — Q4 changes the most likely token on every 28th token, Q6 on every 54th. On a memorised text (llama.cpp's own source, perplexity 1.32) the same Q4 file showed 98.7 %; the number that matters is the unseen one. Data: [`data/kld_qwen38_27b.tsv`](../data/kld_qwen38_27b.tsv). Whether 3.6 % altered tokens account for the gap is the open stage-2 question — a polyglot run on Q6_K, which needs two slots instead of four to fit beside the 32k context.
 
-**The thinking switch was verified rather than assumed:** `enable_thinking: false` returns 3 completion tokens and an empty reasoning field where `true` returns 50 and 120 characters. The two partial runs (thinking on / off) were within 3 % of each other in time per task.
+**The thinking switch works at the server but was not in the polyglot requests:** `enable_thinking: false` returns 3 completion tokens and an empty reasoning field where `true` returns 50 and 120 characters. The two partial runs were within 3 % of each other in time per task because both used the model default.
 
 | | Prefill | Generation |
 |---|---:|---:|
