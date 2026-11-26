@@ -33,3 +33,5 @@ qwen3.6-35b-a3b-fp8-262k	diff	32.0	68.9	99.6	1	247_median_hosted	225
 qwen3.8-27b-fp8-262k-rerun	diff	32.0	74.2	100.0	0	355_median_hosted	225
 qwen3.6-35b-a3b-fp8-262k-rerun	diff	30.2	64.9	98.7	3	231_median_hosted	225
 qwen3.8-27b-1slot131k	diff	31.1	71.6	97.8	5	570_median	225
+qwen3.8-27b-slot32k-thinkoff	diff	16.4	50.2	92.0	18	142_median	225
+qwen3.8-flash-next-strata-q2_0-slot32k-thinkoff	diff	21.8	49.8	92.9	16	96_median	225

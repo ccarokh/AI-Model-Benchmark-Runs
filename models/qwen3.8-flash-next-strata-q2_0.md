@@ -4,7 +4,7 @@ Everything measured about this model, by topic. **Every topic is listed, includi
 
 Generated from [`data/`](../data/) by [`scripts/genmodels.py`](../scripts/genmodels.py); every number traces to a row there.
 
-**Measured in 0 of 10 topics.**
+**Measured in 1 of 10 topics.**
 
 ## Language understanding — German chat
 
@@ -12,7 +12,13 @@ Not measured. Interpreted in [language-understanding](../use-cases/language-unde
 
 ## Coding
 
-Not measured. Interpreted in [coding](../use-cases/coding.md) where it is.
+Interpreted in [coding](../use-cases/coding.md).
+
+**[`coding_polyglot.tsv`](../data/coding_polyglot.tsv)** — aider-polyglot, 225 tasks
+
+| slug | format | pass1 | pass2 | wellformed | malformed | sec_per_case | total_cases |
+|---|---|---|---|---|---|---|---|
+| qwen3.8-flash-next-strata-q2_0-slot32k-thinkoff | diff | 21.8 | 49.8 | 92.9 | 16 | 96_median | 225 |
 
 ## Long context — cost against cache depth
 

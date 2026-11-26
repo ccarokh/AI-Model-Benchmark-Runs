@@ -11,7 +11,7 @@ paths, and add nothing a reader can check.
 |---|---|---|
 | [`chat_belebele.tsv`](chat_belebele.tsv) | 16 models | belebele_deu_Latn, single-token logprob, n=150 |
 | [`embedding_retrieval.tsv`](embedding_retrieval.tsv) | 2 models | belebele retrieval, cosine NN, n=80 |
-| [`coding_polyglot.tsv`](coding_polyglot.tsv) | 23 runs | aider-polyglot, 225 tasks, `diff` format |
+| [`coding_polyglot.tsv`](coding_polyglot.tsv) | 36 runs | aider-polyglot, 225 tasks, `diff` format |
 | [`coding_swebench.tsv`](coding_swebench.tsv) | 27 runs | SWE-bench Verified, official harness |
 | [`coding_real_task.tsv`](coding_real_task.tsv) | 14 models | one 299-line project spec, aider + auto-test ⚠️ |
 | [`reference_bench.tsv`](reference_bench.tsv) | 4 runs | foreign benchmark, upstream flags, per card |

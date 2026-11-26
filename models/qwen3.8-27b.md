@@ -56,6 +56,7 @@ Interpreted in [coding](../use-cases/coding.md).
 | qwen3.8-27b-fp8-262k | diff | 29.8 | 78.2 | 98.2 | 4 | 344_median_hosted | 225 |
 | qwen3.8-27b-fp8-262k-rerun | diff | 32.0 | 74.2 | 100.0 | 0 | 355_median_hosted | 225 |
 | qwen3.8-27b-1slot131k | diff | 31.1 | 71.6 | 97.8 | 5 | 570_median | 225 |
+| qwen3.8-27b-slot32k-thinkoff | diff | 16.4 | 50.2 | 92.0 | 18 | 142_median | 225 |
 
 **[`coding_swebench.tsv`](../data/coding_swebench.tsv)** — SWE-bench Verified
 

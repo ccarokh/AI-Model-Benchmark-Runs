@@ -1,6 +1,6 @@
 # Coding models
 
-> **Correction (2026-11-25): no polyglot run up to 24.11. sent a thinking switch.** The aider harness reads `.aider.model.settings.yml` only with `--read-model-settings`, and the runs did not pass it; a recorded request carried model, messages and temperature, nothing else. Every run labelled "thinking off" or "thinking on" ran at the model's default. One coding prompt per setting: Qwen3.8-27B Q4_K_M on llama-server returned 3 640 tokens with 10 339 reasoning characters without the switch, 208 and 0 with `enable_thinking: false`. On the hosted FP8 server both models also reason without the switch. Scores stand as measured; labels and the conclusions drawn from them are corrected below. No thinking-off polyglot score exists yet.
+> **Correction (2026-11-25): no polyglot run up to 24.11. sent a thinking switch.** The aider harness reads `.aider.model.settings.yml` only with `--read-model-settings`, and the runs did not pass it; a recorded request carried model, messages and temperature, nothing else. Every run labelled "thinking off" or "thinking on" ran at the model's default. One coding prompt per setting: Qwen3.8-27B Q4_K_M on llama-server returned 3 640 tokens with 10 339 reasoning characters without the switch, 208 and 0 with `enable_thinking: false`. On the hosted FP8 server both models also reason without the switch. Scores stand as measured; labels and the conclusions drawn from them are corrected below. The first runs with thinking really off followed on 25.11. ([below](#thinking-really-off-qwen38-27b-loses-19-points-flash-next-on-strata-lands-at-the-same-score-2026-11-26)).
 
 > Measured on **[System A](../systems/system-a.md) v1.0** (aider-polyglot) and
 > **v1.1 → v1.2** (SWE-bench), quiet BIOS. The inference stack — llama.cpp b10098,
@@ -199,6 +199,22 @@ Two runs were added to separate the causes. The Q4_K_M file ran locally with one
 **The hosted models' second runs show the spread, not an effect of thinking.** Qwen3.8-27B: 176 and 167 tasks (19 to 10, p = 0.14). Qwen3.6-35B-A3B: 155 and 146 (30 to 21, p = 0.26). The spread of nine tasks is the size to keep in mind when reading the 78.2 % above: against the second run, 74.2 %, the gap to the local runs is smaller.
 
 ---
+
+### Thinking really off: Qwen3.8-27B loses 19 points, Flash-Next on Strata lands at the same score (2026-11-26)
+
+With the settings file passed to the harness, the requests carry `enable_thinking: false`. Same exercises and aider settings as above (`diff`, 2 tries, 32k per slot), full 225 tasks each.
+
+| Run | pass1 | pass2 | tasks with malformed replies | tasks that hit the context limit | median per task | completion tokens per task |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.8-27B, Q4_K_M, 4 × 32k, llama.cpp, **thinking off** | 16.4 | **50.2** | 18 | 1 | 142 s | 3 147 |
+| Qwen3.8-27B, Q4_K_M, 4 × 32k, llama.cpp, thinking at the default (on) | 25.8 | 68.9 | 2 | 20 | 740 s | 11 557 |
+| Qwen3.8-Flash-Next, Strata GSQ-RCO Q2_0, 3 × 32k, **thinking off** | 21.8 | **49.8** | 16 | 16 | 96 s | 2 480 |
+
+**Thinking is worth about 19 points to Qwen3.8-27B here.** Paired on the same 225 tasks, the thinking-off run loses 15 to 57 against the first thinking run (p < 0.0001), 15 to 52 against the second and 13 to 61 against the 131k slot. It is also five times faster per task and writes a quarter of the tokens.
+
+**Flash-Next on Strata without thinking scores the same as the 27B without thinking:** 112 against 113 tasks, 36 to 37 (p = 1). An earlier Strata run with thinking at its default (150 of 225 tasks, stopped) solved 76; on the same 150 tasks this run solves 75 (26 to 27). Thinking did not help on Strata because at 32k per slot it rarely finished: 93 of its replies ran out of room while still thinking and returned no answer.
+
+**The llama.cpp Q2 run of Flash-Next is not a comparison partner yet.** It reasons at the default, uses a different 2-bit file (UD-Q2_K_XL instead of Strata's GSQ-RCO Q2_0) and stopped at 89 tasks; on those it solves 79 against 51 here (29 to 1). Engine, file and thinking all differ, so the gap is not attributed to any of them.
 
 ## Part 2 — SWE-bench
 
