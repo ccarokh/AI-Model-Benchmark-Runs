@@ -5,3 +5,6 @@ scripts/coding/game/game/
 # installer ISO for a borrowed measurement node: personal infrastructure, kept out of this repository
 iso/
 __pycache__/
+
+# course material and test sets built from it: never published
+private/
