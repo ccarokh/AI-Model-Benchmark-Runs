@@ -21,12 +21,15 @@ equal to the cap means "the card holds the whole trained context", not that the 
 
 Output: one TSV, resumable -- probes already recorded are not repeated.
 Usage: context_ceiling_server.py <tsv> <name|gguf|build|extra> ...
+       FILL_ONLY=<cache>:<ctx> context_ceiling_server.py ...   -- only the filled run at that size
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -55,7 +58,16 @@ def mib(name):
 def post(path, body, timeout):
     req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=timeout))
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=timeout))
+    except urllib.error.HTTPError as e:  # keep the server's reason, e.g. "exceeds the available context size"
+        raise RuntimeError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:160]}") from None
+
+
+def slot_ctx():
+    """Context the server actually gave the slot -- it may clamp the requested size (e.g. to n_ctx_train)."""
+    props = json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/props", timeout=10))
+    return int(props["default_generation_settings"]["n_ctx"])
 
 
 class Table:
@@ -156,9 +168,12 @@ def filler_text(chars):
 
 def fill_prompt(target_tokens):
     text = filler_text(int(target_tokens * 3.2))
-    n = len(post("/tokenize", {"content": text}, 600)["tokens"])
-    text = text[:int(len(text) * target_tokens / n)]
-    return text
+    for _ in range(4):  # the text is not uniformly dense, so one proportional cut can overshoot
+        n = len(post("/tokenize", {"content": text}, 600)["tokens"])
+        if n <= target_tokens:
+            return text
+        text = text[:int(len(text) * target_tokens / n * 0.995)]
+    raise RuntimeError(f"filler still {n} tokens > {target_tokens}")
 
 
 class Search:
@@ -215,7 +230,10 @@ class Search:
                 return ok
             # Fill to FILL_SHARE of the context and generate at that depth.
             try:
-                prompt = fill_prompt(int(ctx * FILL_SHARE))
+                real = slot_ctx()
+                if real < ctx:
+                    why.append(f"server clamped ctx to {real}")
+                prompt = fill_prompt(int(min(ctx, real) * FILL_SHARE))
                 r = post("/completion", {"prompt": prompt, "n_predict": 64, "temperature": 0, "ignore_eos": True,
                                          "cache_prompt": False}, 3600)
                 tm = r["timings"]
@@ -288,6 +306,10 @@ def main():
         name, gguf, build, extra = (spec.split("|") + [""] * 4)[:4]
         print(f"== {name}", flush=True)
         s = Search(table, name, gguf, build, extra)
+        if os.environ.get("FILL_ONLY"):  # e.g. FILL_ONLY=q8_0:262144 -- one filled run at a given size, no search
+            cache, ctx = os.environ["FILL_ONLY"].split(":")
+            s.probe(cache, int(ctx), fill=True)
+            continue
         for cache in ("q8_0", "f16"):
             try:
                 s.run(cache)
