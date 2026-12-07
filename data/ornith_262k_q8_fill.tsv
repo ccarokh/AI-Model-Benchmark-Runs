@@ -1,0 +1,2 @@
+date	model	build	extra	cache	ctx	kind	status	reason	load_s	vram_mib	gtt_delta_mib	tg_short	fill_tokens	pp_fill	tg_fill	n_ctx_train
+2026-12-06 22:44:28	ornith-35b	/opt/llama-cpp	-	q8_0	262144	fill	ok	-	8	23117	267	118.6	221069	613.5	72.76	-

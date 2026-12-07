@@ -167,13 +167,14 @@ def filler_text(chars):
 
 
 def fill_prompt(target_tokens):
-    text = filler_text(int(target_tokens * 3.2))
-    for _ in range(4):  # the text is not uniformly dense, so one proportional cut can overshoot
+    chars = int(target_tokens * 3.2)
+    for _ in range(6):  # the text is not uniformly dense: a proportional guess can over- or undershoot
+        text = filler_text(chars)
         n = len(post("/tokenize", {"content": text}, 600)["tokens"])
-        if n <= target_tokens:
+        if 0.98 * target_tokens <= n <= target_tokens:
             return text
-        text = text[:int(len(text) * target_tokens / n * 0.995)]
-    raise RuntimeError(f"filler still {n} tokens > {target_tokens}")
+        chars = int(chars * target_tokens / n * 0.995)
+    raise RuntimeError(f"filler {n} tokens, wanted {target_tokens}")
 
 
 class Search:
