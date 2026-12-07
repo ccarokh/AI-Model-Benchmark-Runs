@@ -22,12 +22,37 @@ sprache: deu_Latn | eng_Latn | fra_Latn | spa_Latn
 """
 
 import json
+import os
 import re
 import sys
 import time
 
-import httpx
-from datasets import load_dataset
+try:
+    import httpx
+except ImportError:  # measurement hosts without pip packages: same calls over urllib
+    import urllib.request
+
+    class _Antwort:
+        def __init__(self, daten):
+            self._daten = daten
+
+        def raise_for_status(self):
+            pass  # urlopen already raises on HTTP errors
+
+        def json(self):
+            return self._daten
+
+    class _Client:
+        def __init__(self, timeout):
+            self.timeout = timeout
+
+        def post(self, url, json):
+            req = urllib.request.Request(url, data=__import__("json").dumps(json).encode(),
+                                         headers={"Content-Type": "application/json"})
+            return _Antwort(__import__("json").load(urllib.request.urlopen(req, timeout=self.timeout)))
+
+    class httpx:  # noqa: N801 -- stands in for the module
+        Client = _Client
 
 BASE_URL, MODUS, SPRACHE = sys.argv[1], sys.argv[2], sys.argv[3]
 PROMPT_SPRACHE = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else SPRACHE
@@ -79,7 +104,14 @@ if SPRACHE not in VORLAGEN:
 if PROMPT_SPRACHE not in VORLAGEN:
     sys.exit(f"unbekannte Prompt-Sprache: {PROMPT_SPRACHE}")
 
-roh = load_dataset("facebook/belebele", SPRACHE, split="test")
+# BELEBELE_DIR=<dir with deu_Latn.jsonl, ...>: the full 900-row test split exported
+# once, for hosts without the datasets package. Same rows, same sort below.
+if os.environ.get("BELEBELE_DIR"):
+    with open(os.path.join(os.environ["BELEBELE_DIR"], f"{SPRACHE}.jsonl")) as f:
+        roh = [json.loads(z) for z in f if z.strip()]
+else:
+    from datasets import load_dataset
+    roh = load_dataset("facebook/belebele", SPRACHE, split="test")
 # Stable across languages; position in the file is not.
 ds = sorted(roh, key=lambda r: (r["link"], int(r["question_number"])))[:N]
 
