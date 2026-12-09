@@ -22,6 +22,7 @@ equal to the cap means "the card holds the whole trained context", not that the 
 Output: one TSV, resumable -- probes already recorded are not repeated.
 Usage: context_ceiling_server.py <tsv> <name|gguf|build|extra> ...
        FILL_ONLY=<cache>:<ctx> context_ceiling_server.py ...   -- only the filled run at that size
+       WARMUP=1 ...   -- start the server WITH its warmup, as the production runtime does (default: --no-warmup)
 """
 import json
 import os
@@ -101,7 +102,8 @@ class Server:
         self.cmd = [f"{build}/bin/llama-server", "-m", gguf, "--host", "127.0.0.1", "--port", str(PORT),
                     "--device", "Vulkan0", "--ctx-size", str(ctx), "--parallel", "1",
                     "--batch-size", "512", "--ubatch-size", "512", "-ngl", "99", "-fa", "on", "--fit", "off",
-                    "--cache-type-k", cache, "--cache-type-v", cache, "--no-warmup", *extra.split()]
+                    "--cache-type-k", cache, "--cache-type-v", cache,
+                    *([] if os.environ.get("WARMUP") == "1" else ["--no-warmup"]), *extra.split()]
         self.env = {"LD_LIBRARY_PATH": f"{build}/lib", "PATH": "/usr/bin:/bin"}
         self.log = log
 
