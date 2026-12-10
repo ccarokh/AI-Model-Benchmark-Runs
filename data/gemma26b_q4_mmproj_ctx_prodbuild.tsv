@@ -1,0 +1,7 @@
+date	model	build	extra	cache	ctx	kind	status	reason	load_s	vram_mib	gtt_delta_mib	tg_short	fill_tokens	pp_fill	tg_fill	n_ctx_train
+2026-12-09 22:39:53	gemma-4-26b-q4+mmproj-f16	/opt/llama-cpp	--mmproj /opt/llm-infra/models/gemma-4-26b-a4b/mmproj-google_gemma-4-26B-A4B-it-f16.gguf -fa auto	q8_0	32768	fill	ok	-	14	18268	49	110.4	29269	1920.4	98.85	-
+2026-12-09 22:40:47	gemma-4-26b-q4+mmproj-f16	/opt/llama-cpp	--mmproj /opt/llm-infra/models/gemma-4-26b-a4b/mmproj-google_gemma-4-26B-A4B-it-f16.gguf -fa auto	q8_0	65536	fill	ok	-	6	18640	81	111.85	58616	1389.5	89.6	-
+2026-12-09 22:43:24	gemma-4-26b-q4+mmproj-f16	/opt/llama-cpp	--mmproj /opt/llm-infra/models/gemma-4-26b-a4b/mmproj-google_gemma-4-26B-A4B-it-f16.gguf -fa auto	q8_0	131072	fill	ok	-	6	19384	144	111.79	117376	810.0	77.66	-
+2026-12-09 22:43:49	gemma-4-26b-q4+mmproj-f16	/opt/llama-cpp	--mmproj /opt/llm-infra/models/gemma-4-26b-a4b/mmproj-google_gemma-4-26B-A4B-it-f16.gguf -fa auto	f16	32768	fill	ok	-	6	18692	49	115.86	29269	2225.8	104.2	-
+2026-12-09 22:44:33	gemma-4-26b-q4+mmproj-f16	/opt/llama-cpp	--mmproj /opt/llm-infra/models/gemma-4-26b-a4b/mmproj-google_gemma-4-26B-A4B-it-f16.gguf -fa auto	f16	65536	fill	ok	-	6	19364	81	117.85	58616	1791.5	92.99	-
+2026-12-09 22:46:22	gemma-4-26b-q4+mmproj-f16	/opt/llama-cpp	--mmproj /opt/llm-infra/models/gemma-4-26b-a4b/mmproj-google_gemma-4-26B-A4B-it-f16.gguf -fa auto	f16	131072	fill	ok	-	6	20708	145	114.11	117376	1223.0	75.76	-
