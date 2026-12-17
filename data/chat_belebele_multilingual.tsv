@@ -123,3 +123,11 @@ gemma-4-e4b	fra_Latn	fra_Latn	logprob	150	131	0.8733	150	20.6
 gemma-4-e4b	fra_Latn	fra_Latn	generate	150	138	0.92	24959	228.5
 gemma-4-e4b	spa_Latn	spa_Latn	logprob	150	129	0.86	150	19.5
 gemma-4-e4b	spa_Latn	spa_Latn	generate	150	138	0.92	24811	224.4
+prelude-9b-sft-v3	deu_Latn	deu_Latn	logprob	150	119	0.7933	150	22.9
+prelude-9b-sft-v3	deu_Latn	deu_Latn	generate	150	116	0.7733	705	24.4
+prelude-9b-sft-v3	eng_Latn	eng_Latn	logprob	150	118	0.7867	150	22.3
+prelude-9b-sft-v3	eng_Latn	eng_Latn	generate	150	130	0.8667	2251	37.1
+prelude-9b-sft-v3	fra_Latn	fra_Latn	logprob	150	116	0.7733	150	25.8
+prelude-9b-sft-v3	fra_Latn	fra_Latn	generate	150	114	0.76	3646	53.2
+prelude-9b-sft-v3	spa_Latn	spa_Latn	logprob	150	111	0.74	150	24.6
+prelude-9b-sft-v3	spa_Latn	spa_Latn	generate	150	116	0.7733	8113	92.8

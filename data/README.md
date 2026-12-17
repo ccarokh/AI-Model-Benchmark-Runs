@@ -32,6 +32,7 @@ paths, and add nothing a reader can check.
 | [`context_depth.tsv`](context_depth.tsv) | 14 runs | throughput and energy at four cache depths, three models |
 | [`chat_belebele_harness.tsv`](chat_belebele_harness.tsv) | 18 runs | six models × three harnesses, one variable between each pair |
 | [`chat_belebele_chattemplate.tsv`](chat_belebele_chattemplate.tsv) | 30 runs | ten models × three harnesses, chat template taken from the GGUF |
+| [`chat_belebele_prelude_crosscheck.tsv`](chat_belebele_prelude_crosscheck.tsv) | 14 runs | Prelude 9B SFT v3: full precision against Q4_K_M, thinking on and off, Qwen3.5-9B thinking alongside |
 | [`integration_cost.tsv`](integration_cost.tsv) | 8 models | what it took to get each model running at all |
 | [`embedding_chunk_position.tsv`](embedding_chunk_position.tsv) | 12 runs | retrieval against the position of the answer inside the chunk |
 | [`embedding_chunk_size.tsv`](embedding_chunk_size.tsv) | 14 runs | the same against chunk size, plus the reranker |
@@ -250,6 +251,12 @@ production chunk size of 3 000 characters (~760 tokens) with filler from other p
   cut — that zero is the truncation, not the model.
 - `chunk_tokens_mean` values with `~` are derived from character counts, not tokenised;
   the exact ones come from the model's own tokenizer.
+
+**`chat_belebele_prelude_crosscheck.tsv`** — `model`, `lang`, `harness`, `n`, `correct`, `accuracy`, `no_answer`, `truncated`, `max_tokens`, `tokens_total`, `tokens_median`, `tokens_mean`, `seconds`. The per-question answers are in `chat_belebele_prelude_crosscheck_answers.tsv` (empty `answer` = none given).
+
+- Same 150 questions per language as `chat_belebele_multilingual.tsv`. Only the answer text is scored, never the reasoning.
+- **Full precision does not help:** 481 of 600 without thinking against 479 for Q4_K_M in the same run.
+- ⚠️ **The `thinking` rows are capped at 4096 tokens, and every truncated run counts as wrong.** Qwen3.5-9B hits the cap on 101 of 300 questions, Prelude on 26, so these rows rank how briefly a model thinks as much as how well it reads. On the 190 questions both finished, Prelude has 188 right and Qwen3.5-9B 189.
 
 **`abliteration.tsv`** — same columns as `chat_belebele_chattemplate.tsv`. Base and
 derivative measured on the same card in the same quantisation, one day apart. ⚠️ At

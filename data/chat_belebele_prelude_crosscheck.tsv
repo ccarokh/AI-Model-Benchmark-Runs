@@ -1,0 +1,15 @@
+model	lang	harness	n	correct	accuracy	no_answer	truncated	max_tokens	tokens_total	tokens_median	tokens_mean	seconds
+prelude-9b-sft-v3-bf16	deu_Latn	generate	150	117	0.78	0	0	1024	600	4	4.0	47.9
+prelude-9b-sft-v3-bf16	eng_Latn	generate	150	128	0.8533	0	0	1024	1015	4	6.8	54.8
+prelude-9b-sft-v3-bf16	fra_Latn	generate	150	115	0.7667	0	0	1024	4152	5	27.7	131.2
+prelude-9b-sft-v3-bf16	spa_Latn	generate	150	121	0.8067	0	0	1024	4842	6	32.3	142.4
+prelude-9b-sft-v3-bf16	deu_Latn	logprob	150	118	0.7867	0	0	1	150	1	1.0	37.0
+prelude-9b-sft-v3-bf16	eng_Latn	logprob	150	117	0.78	0	0	1	150	1	1.0	35.0
+prelude-9b-sft-v3	deu_Latn	generate	150	116	0.7733	0	0	1024	705	4	4.7	25.3
+prelude-9b-sft-v3	eng_Latn	generate	150	130	0.8667	0	0	1024	2244	4	15.0	38.0
+prelude-9b-sft-v3	fra_Latn	generate	150	116	0.7733	0	0	1024	3951	5	26.3	57.6
+prelude-9b-sft-v3	spa_Latn	generate	150	117	0.78	0	0	1024	7779	40	51.9	90.9
+prelude-9b-sft-v3	deu_Latn	thinking	150	129	0.86	15	15	4096	104406	315	696.0	1022.3
+prelude-9b-sft-v3	eng_Latn	thinking	150	138	0.92	11	11	4096	87600	297	584.0	856.8
+qwen3.5-9b	deu_Latn	thinking	150	120	0.8	29	29	4096	276391	1363	1842.6	2956.9
+qwen3.5-9b	eng_Latn	thinking	150	77	0.5133	72	72	4096	416806	3208	2778.7	4454.5
