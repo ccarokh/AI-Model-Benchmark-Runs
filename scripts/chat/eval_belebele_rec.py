@@ -120,6 +120,8 @@ client = httpx.Client(timeout=900.0)
 
 vorlage = VORLAGEN[PROMPT_SPRACHE][0 if MODUS == "logprob" else 1]
 extra = {"chat_template_kwargs": {"enable_thinking": MODUS == "thinking"}}
+if os.environ.get("REASONING_EFFORT"):  # models that know levels instead of on/off
+    extra["chat_template_kwargs"] = {"reasoning_effort": os.environ["REASONING_EFFORT"]}
 
 korrekt = 0
 ohne_antwort = 0
@@ -137,6 +139,7 @@ for i, ex in enumerate(ds):
     gold = ["A", "B", "C", "D"][int(ex["correct_answer_num"]) - 1]
     rumpf = {"messages": [{"role": "user", "content": msg}], "temperature": 0.0, **extra}
 
+    w = {}
     try:
         if MODUS == "logprob":
             rumpf.update({"max_tokens": 1, "logprobs": True, "top_logprobs": 20})
@@ -170,8 +173,8 @@ for i, ex in enumerate(ds):
         tokens.append(0)
         vorhersage = None
 
-    with open("/root/eval/prelude_crosscheck_answers.jsonl", "a") as _f:
-        _f.write(json.dumps({"run": __import__("os").environ.get("REC_RUN"), "mode": MODUS, "lang": SPRACHE, "i": i, "gold": gold, "pred": vorhersage,
+    with open(os.environ.get("REC_FILE", "/root/eval/prelude_crosscheck_answers.jsonl"), "a") as _f:
+        _f.write(json.dumps({"run": os.environ.get("REC_RUN"), "mode": MODUS, "lang": SPRACHE, "i": i, "gold": gold, "pred": vorhersage,
                              "content": (w.get("content") if MODUS != "logprob" else None), "reasoning_tail": ((w.get("reasoning_content") or "")[-300:] if MODUS != "logprob" else None),
                              "tokens": tokens[-1]}, ensure_ascii=False) + "\n")
     if vorhersage == gold:
