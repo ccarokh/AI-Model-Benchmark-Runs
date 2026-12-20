@@ -248,3 +248,48 @@ Since 27.08. master reads tensors above 4 GiB on demand rather than keeping them
 | Strata, Q2_0 | 0.9467 | 0.9600 | 0.9600 | 0.9400 | **571** | 29 min |
 
 Strata is lower in every language, by 1 to 4 questions of 150 — 8 of 600 in all. At this sample size that is inside the noise (two-proportion z ≈ 1.2); the run kept no per-question answers, so no paired test. What it supports: Strata's speed is not bought with a visible loss of quality. What it does not: that the two are equal — and a difference, if there is one, cannot be pinned on the engine, because the quantisation files differ too. Strata answered shorter (156 tokens per answer against 285) and finished the set 7× faster in wall time, 4.7× per token. Data in [`data/chat_belebele_multilingual.tsv`](../data/chat_belebele_multilingual.tsv).
+
+## Mistral 5 Nano: a 95B MoE at 26 t/s, held back by prompt reading (2026-12-20)
+
+Preview of 16.12., 95.2B parameters with 6.7B active, ggml-org's MXFP4 GGUF (53.4 GB), llama.cpp master, Vulkan, one slot of 32 768, RX 7900 XTX + 64 GB DDR4. Data: [`data/testbench/mistral5_nano_offload.tsv`](../data/testbench/mistral5_nano_offload.tsv), script [`mistral5_nano.py`](../scripts/offload/mistral5_nano.py).
+
+| Layers with experts in host memory (`-ncmoe`) | VRAM | Generation | Reading a 10 354-token prompt |
+|---|---:|---:|---:|
+| all | 5891 MiB | 18.7–19.4 t/s | 59.8 t/s |
+| 28 | 18 955 MiB | 23.3–24.6 t/s | 79.7 t/s |
+| 26 | 20 589 MiB | 24.3–25.1 t/s | 84.2 t/s |
+| 25 | 22 222 MiB | 24.9–26.2 t/s | 89.4 t/s |
+| **24** | 23 854 MiB | **25.5–27.3 t/s** | **90.6 t/s** |
+| 24, MTP, 1 draft token | 23 253 MiB | 26.7–33.1 t/s | 84.3 t/s |
+| 24, MTP, 3 draft tokens | 23 265 MiB | 22.2–31.8 t/s | 84.3 t/s |
+
+Ranges are the three prompts (35, 49 and 10 354 tokens), one run each.
+
+- **Prompt reading is the limit.** A 10 000-token prompt waits about two minutes for its first token. Moving a third of the experts' weight onto the card raises generation by 40 % and prompt reading by half.
+- **MTP helps short, predictable answers most:** 33.1 t/s where 18 of 19 drafts were accepted, 26.7 on free text with 78 of 123. Three draft tokens are slower than one on every prompt.
+- **The answers are right on this backend.** Arithmetic and a fact hidden in the 10k prompt came out correct in all ten variants, with micro-batch 64, 512 and 2048, flash attention off and MTP on. The bugs reported upstream for this architecture concern ROCm and CUDA.
+
+**Belebele, 150 questions per language.** The model has no mode without reasoning, only an effort setting:
+
+| Reasoning effort | DE | EN | FR | ES | all 600 | tokens per answer |
+|---|---:|---:|---:|---:|---:|---:|
+| low | 0.9667 | 0.9800 | 0.9667 | 0.9600 | **581** | 94–120 |
+| high | 0.9667 | 0.9733 | — | — | — | 228–313 |
+
+581 is the highest total measured here, ahead of Flash-Next's 579 and Gemma-4-31B's 575 in the [language gap](../findings/language-gap.md). **The comparison is not even:** those ran with thinking off, and two questions of 600 are noise anyway. It belongs to the best readers, not in front of them. High effort spends two to three times the tokens and scores 291 of 300 against 292. Data: [`data/chat_belebele_mistral5_nano.tsv`](../data/chat_belebele_mistral5_nano.tsv), per question in [`data/chat_belebele_mistral5_nano_answers.tsv`](../data/chat_belebele_mistral5_nano_answers.tsv).
+
+Its coding run has not been made yet.
+
+## Qwen4-35B-A3B fits the card whole (2026-12-20)
+
+Q4_K_M, 131 072 tokens of context over four slots, q8_0 cache, llama.cpp master. Data: [`data/testbench/expert_offload_probe.tsv`](../data/testbench/expert_offload_probe.tsv).
+
+| Layers with experts in host memory | VRAM | Reading (2975 tokens) | Generation |
+|---|---:|---:|---:|
+| all | 4907 MiB | 85.9 t/s | 24.0 t/s |
+| 20 | 13 578 MiB | 228.3 t/s | 35.8 t/s |
+| 12 | 17 048 MiB | 378.2 t/s | 46.0 t/s |
+| 4 | 20 518 MiB | 779.7 t/s | 70.3 t/s |
+| **none** | 22 141 MiB | **1756.7 t/s** | **85.7 t/s** |
+
+The last four layers alone are worth more than a doubling of prompt reading. Its coding score is in [coding](../use-cases/coding.md).

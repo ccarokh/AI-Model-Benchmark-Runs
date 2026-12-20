@@ -11,7 +11,7 @@ paths, and add nothing a reader can check.
 |---|---|---|
 | [`chat_belebele.tsv`](chat_belebele.tsv) | 16 models | belebele_deu_Latn, single-token logprob, n=150 |
 | [`embedding_retrieval.tsv`](embedding_retrieval.tsv) | 2 models | belebele retrieval, cosine NN, n=80 |
-| [`coding_polyglot.tsv`](coding_polyglot.tsv) | 36 runs | aider-polyglot, 225 tasks, `diff` format |
+| [`coding_polyglot.tsv`](coding_polyglot.tsv) | 39 runs | aider-polyglot, 225 tasks, `diff` format |
 | [`coding_swebench.tsv`](coding_swebench.tsv) | 27 runs | SWE-bench Verified, official harness |
 | [`coding_real_task.tsv`](coding_real_task.tsv) | 14 models | one 299-line project spec, aider + auto-test ⚠️ |
 | [`reference_bench.tsv`](reference_bench.tsv) | 4 runs | foreign benchmark, upstream flags, per card |
@@ -33,6 +33,7 @@ paths, and add nothing a reader can check.
 | [`chat_belebele_harness.tsv`](chat_belebele_harness.tsv) | 18 runs | six models × three harnesses, one variable between each pair |
 | [`chat_belebele_chattemplate.tsv`](chat_belebele_chattemplate.tsv) | 30 runs | ten models × three harnesses, chat template taken from the GGUF |
 | [`chat_belebele_prelude_crosscheck.tsv`](chat_belebele_prelude_crosscheck.tsv) | 14 runs | Prelude 9B SFT v3: full precision against Q4_K_M, thinking on and off, Qwen3.5-9B thinking alongside |
+| [`chat_belebele_mistral5_nano.tsv`](chat_belebele_mistral5_nano.tsv) | 6 runs | Mistral 5 Nano preview: four languages at low reasoning effort, German and English at high |
 | [`integration_cost.tsv`](integration_cost.tsv) | 8 models | what it took to get each model running at all |
 | [`embedding_chunk_position.tsv`](embedding_chunk_position.tsv) | 12 runs | retrieval against the position of the answer inside the chunk |
 | [`embedding_chunk_size.tsv`](embedding_chunk_size.tsv) | 14 runs | the same against chunk size, plus the reranker |
@@ -257,6 +258,10 @@ production chunk size of 3 000 characters (~760 tokens) with filler from other p
 - Same 150 questions per language as `chat_belebele_multilingual.tsv`. Only the answer text is scored, never the reasoning.
 - **Full precision does not help:** 481 of 600 without thinking against 479 for Q4_K_M in the same run.
 - ⚠️ **The `thinking` rows are capped at 4096 tokens, and every truncated run counts as wrong.** Qwen3.5-9B hits the cap on 101 of 300 questions, Prelude on 26, so these rows rank how briefly a model thinks as much as how well it reads. On the 190 questions both finished, Prelude has 188 right and Qwen3.5-9B 189.
+
+**`chat_belebele_mistral5_nano.tsv`** — `model`, `lang`, `effort`, `n`, `correct`, `accuracy`, `no_answer`, `truncated`, `max_tokens`, `tokens_total`, `tokens_median`, `tokens_mean`, `seconds`. The per-question answers are in `chat_belebele_mistral5_nano_answers.tsv`.
+
+- Same questions as `chat_belebele_multilingual.tsv`, but **with reasoning**, which this model cannot turn off. Not directly comparable with the `generate` rows there.
 
 **`abliteration.tsv`** — same columns as `chat_belebele_chattemplate.tsv`. Base and
 derivative measured on the same card in the same quantisation, one day apart. ⚠️ At

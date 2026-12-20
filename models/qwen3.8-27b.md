@@ -52,7 +52,7 @@ Interpreted in [coding](../use-cases/coding.md).
 |---|---|---|---|---|---|---|---|
 | qwen3.8-27b-slot32k | diff | PARTIAL | PARTIAL | - | - | 1110 | 61_of_225 |
 | qwen3.8-27b-slot32k-full | diff | 25.8 | 68.9 | 99.1 | 2 | 740_median_(mean_7001_incl_retry_sleeps) | 225 |
-| qwen3.8-27b-slot32k-master | diff | 28.0 | 66.7 | 100.0 | 0 | 678_median | 225 |
+| qwen3.8-27b-slot32k-master | diff | 28.0 | 66.7 | 98.2 | 4 | 678_median | 225 |
 | qwen3.8-27b-fp8-262k | diff | 29.8 | 78.2 | 98.2 | 4 | 344_median_hosted | 225 |
 | qwen3.8-27b-fp8-262k-rerun | diff | 32.0 | 74.2 | 100.0 | 0 | 355_median_hosted | 225 |
 | qwen3.8-27b-1slot131k | diff | 31.1 | 71.6 | 97.8 | 5 | 570_median | 225 |

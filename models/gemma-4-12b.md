@@ -58,6 +58,7 @@ Interpreted in [coding](../use-cases/coding.md).
 | slug | format | pass1 | pass2 | wellformed | malformed | sec_per_case | total_cases |
 |---|---|---|---|---|---|---|---|
 | gemma-4-12b | diff | FAILED | FAILED | - | - | >1740 | 0_of_225 |
+| gemma-4-12b-slot32k | diff | 2.7 | 4.0 | 100.0 | 0 | 1475_median | 225 |
 
 **[`coding_real_task.tsv`](../data/coding_real_task.tsv)** — one 299-line project spec ⚠️ only `status` is fully trustworthy
 

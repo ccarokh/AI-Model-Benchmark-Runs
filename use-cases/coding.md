@@ -168,7 +168,7 @@ Hetzner's free Experiments inference serves both models as FP8 with a 262 144 to
 |---|---:|---:|---:|---:|
 | **Qwen3.8-27B, FP8, 262k** | 29.8 | **78.2** | 4 | 3 |
 | Qwen3.8-27B, Q4_K_M, 32k slot | 25.8 | 68.9 | 2 | 20 |
-| Qwen3.8-27B, Q4_K_M, 32k slot, master build | 28.0 | 66.7 | 0 | 29 |
+| Qwen3.8-27B, Q4_K_M, 32k slot, master build | 28.0 | 66.7 | 4 | 29 |
 | Qwen3.6-35B-A3B, FP8, 262k | 32.0 | 68.9 | 1 | 10 |
 | Qwen3.6-35B-A3B, Q4_K_M, 32k slot | 28.9 | 62.7 | 3 | 26 |
 
@@ -199,6 +199,26 @@ Two runs were added to separate the causes. The Q4_K_M file ran locally with one
 **The hosted models' second runs show the spread, not an effect of thinking.** Qwen3.8-27B: 176 and 167 tasks (19 to 10, p = 0.14). Qwen3.6-35B-A3B: 155 and 146 (30 to 21, p = 0.26). The spread of nine tasks is the size to keep in mind when reading the 78.2 % above: against the second run, 74.2 %, the gap to the local runs is smaller.
 
 ---
+
+### Qwen4-35B, Qwen3-Coder-Next and Gemma-4-12B: none beats the dense 27B (2026-12-20)
+
+Same exercises and aider settings as the runs above (`diff`, 2 tries, four slots of 32k, Q4_K_M, local card). Thinking is at the model default; Qwen3-Coder-Next has no thinking mode.
+
+| Run | pass1 | pass2 | tasks with malformed replies | tasks that hit the context limit | median per task | completion tokens per task |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.8-27B *(reference)* | 25.8 | **68.9** | 2 | 20 | 740 s | 11 557 |
+| **Qwen3-Coder-Next**, experts partly in host memory | **33.8** | **65.8** | 12 | 6 | 997 s | 3 615 |
+| Qwen3.6-35B-A3B *(reference)* | 28.9 | 62.7 | 3 | 26 | 227 s | 11 294 |
+| **Qwen4-35B-A3B** (223 of 225 tasks) | 16.1 | **59.6** | 2 | 22 | 174 s | 9 065 |
+| Gemma-4-12B | 2.7 | 4.0 | 0 | **221** | 1475 s | 860 |
+
+**Qwen4-35B is not an upgrade.** 133 of 223 tasks; the two still missing can only move it between 59.1 and 60.0 %. Against Qwen3.6-35B-A3B, its predecessor in size and shape, it is level: 36 to 43 on the same tasks (exact McNemar p = 0.50). Against Qwen3.8-27B it is behind, 18 to 39 (p = 0.008) and 22 to 39 (p = 0.040) for the two 32k runs. The first attempt is notably weak, 36 tasks against 65 for Qwen3.6-35B-A3B; the second one, with the test output in hand, recovers most of it. What it has is speed: the whole model fits the card and the 223 tasks took one night.
+
+**The 32k slot costs Qwen4-35B something.** 22 tasks hit the limit and only 1 of them was solved; on the other 201 it solves 132, where Qwen3.6-35B-A3B solves 125. The subset is picked by Qwen4's own behaviour, so this is a hint that more room per slot would help, not a score.
+
+**Qwen3-Coder-Next shows no difference to the 27B, without thinking.** 148 tasks against 155 and 150 for the two 32k runs of Qwen3.8-27B (29 to 36, p = 0.46; 33 to 35, p = 0.90), with under a third of the tokens. Against the models measured with thinking really off it is far ahead: 51 to 16 over Qwen3.8-27B and 58 to 22 over Flash-Next on Strata (p < 0.001 both). The catch is the 48 GB file: part of the experts sits in host memory, so a task still takes 997 s at the median. This run finished in October and had not been written up.
+
+**Gemma-4-12B's 4.0 % says little about its coding.** 221 of 225 tasks ran the 32k slot full, all 9 solved ones included. The July attempt, with more room per slot, failed on time instead, with single answers of up to 26 085 tokens. What is measured is that the model is unusable in this setup at its default settings.
 
 ### Thinking really off: Qwen3.8-27B loses 19 points, Flash-Next on Strata lands at the same score (2026-11-26)
 
