@@ -18,7 +18,7 @@ Interpreted in [coding](../use-cases/coding.md).
 
 | slug | format | pass1 | pass2 | wellformed | malformed | sec_per_case | total_cases |
 |---|---|---|---|---|---|---|---|
-| qwen4-35b-a3b-slot32k | diff | PARTIAL | PARTIAL | - | - | 174_median | 223_of_225 |
+| qwen4-35b-a3b-slot32k | diff | 16.0 | 59.1 | 99.1 | 2 | 174_median | 225 |
 
 ## Long context — cost against cache depth
 

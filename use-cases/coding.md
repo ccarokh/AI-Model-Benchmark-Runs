@@ -200,7 +200,7 @@ Two runs were added to separate the causes. The Q4_K_M file ran locally with one
 
 ---
 
-### Qwen4-35B, Qwen3-Coder-Next and Gemma-4-12B: none beats the dense 27B (2026-12-20)
+### Qwen4-35B, Qwen3-Coder-Next and two Gemma-4 runs: none beats the dense 27B (2026-12-20, completed 2026-12-22)
 
 Same exercises and aider settings as the runs above (`diff`, 2 tries, four slots of 32k, Q4_K_M, local card). Thinking is at the model default; Qwen3-Coder-Next has no thinking mode.
 
@@ -209,16 +209,18 @@ Same exercises and aider settings as the runs above (`diff`, 2 tries, four slots
 | Qwen3.8-27B *(reference)* | 25.8 | **68.9** | 2 | 20 | 740 s | 11 557 |
 | **Qwen3-Coder-Next**, experts partly in host memory | **33.8** | **65.8** | 12 | 6 | 997 s | 3 615 |
 | Qwen3.6-35B-A3B *(reference)* | 28.9 | 62.7 | 3 | 26 | 227 s | 11 294 |
-| **Qwen4-35B-A3B** (223 of 225 tasks) | 16.1 | **59.6** | 2 | 22 | 174 s | 9 065 |
+| **Qwen4-35B-A3B** | 16.0 | **59.1** | 2 | 23 | 174 s | 9 106 |
 | Gemma-4-12B | 2.7 | 4.0 | 0 | **221** | 1475 s | 860 |
 
-**Qwen4-35B is not an upgrade.** 133 of 223 tasks; the two still missing can only move it between 59.1 and 60.0 %. Against Qwen3.6-35B-A3B, its predecessor in size and shape, it is level: 36 to 43 on the same tasks (exact McNemar p = 0.50). Against Qwen3.8-27B it is behind, 18 to 39 (p = 0.008) and 22 to 39 (p = 0.040) for the two 32k runs. The first attempt is notably weak, 36 tasks against 65 for Qwen3.6-35B-A3B; the second one, with the test output in hand, recovers most of it. What it has is speed: the whole model fits the card and the 223 tasks took one night.
+**Qwen4-35B is not an upgrade.** 133 of 225 tasks. Against Qwen3.6-35B-A3B, its predecessor in size and shape, it is level: 36 to 44 on the same tasks (exact McNemar p = 0.43). Against Qwen3.8-27B it is behind, 18 to 40 (p = 0.005) and 22 to 39 (p = 0.040) for the two 32k runs. The first attempt is notably weak, 36 tasks against 65 for Qwen3.6-35B-A3B; the second one, with the test output in hand, recovers most of it. What it has is speed: the whole model fits the card and 223 of the 225 tasks took one night.
 
-**The 32k slot costs Qwen4-35B something.** 22 tasks hit the limit and only 1 of them was solved; on the other 201 it solves 132, where Qwen3.6-35B-A3B solves 125. The subset is picked by Qwen4's own behaviour, so this is a hint that more room per slot would help, not a score.
+**The 32k slot costs Qwen4-35B something.** 23 tasks hit the limit and only 1 of them was solved; on the other 202 it solves 132, where Qwen3.6-35B-A3B solves 126. The subset is picked by Qwen4's own behaviour, so this is a hint that more room per slot would help, not a score.
 
 **Qwen3-Coder-Next shows no difference to the 27B, without thinking.** 148 tasks against 155 and 150 for the two 32k runs of Qwen3.8-27B (29 to 36, p = 0.46; 33 to 35, p = 0.90), with under a third of the tokens. Against the models measured with thinking really off it is far ahead: 51 to 16 over Qwen3.8-27B and 58 to 22 over Flash-Next on Strata (p < 0.001 both). The catch is the 48 GB file: part of the experts sits in host memory, so a task still takes 997 s at the median. This run finished in October and had not been written up.
 
 **Gemma-4-12B's 4.0 % says little about its coding.** 221 of 225 tasks ran the 32k slot full, all 9 solved ones included. The July attempt, with more room per slot, failed on time instead, with single answers of up to 26 085 tokens. What is measured is that the model is unusable in this setup at its default settings.
+
+**Gemma-4-26B-A4B with thinking off is a format result, not a coding score (2026-12-22).** Full 225 tasks, 32k slot: pass@1 11.1 %, pass@2 30.2 %, but in **107 of 225 tasks** aider could not apply at least one of its replies (159 malformed replies), the same share as the two Nemotron models above. Among the 118 tasks without a format error it solved 38. Median 120 s per task. Recorded in [`data/coding_polyglot_format_failures.tsv`](../data/coding_polyglot_format_failures.tsv); the kind of error was not broken down. With thinking at its default, the July attempt solved 6 of 9 tasks without a format error, at 11.6 min per task.
 
 ### Thinking really off: Qwen3.8-27B loses 19 points, Flash-Next on Strata lands at the same score (2026-11-26)
 
